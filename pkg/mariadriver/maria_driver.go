@@ -41,6 +41,9 @@ func (db *mariaDB) Connect() *sqlx.DB {
 		dsName += "&loc=" + db.Conf.Loc
 	}
 	conn, err := sqlx.Connect("mysql", dsName)
+	if err != nil {
+		log.Fatalln(err)
+	}
 	maxOpenConns, _ := strconv.Atoi(db.Conf.MaxOpenConns)
 	maxIdleConns, _ := strconv.Atoi(db.Conf.MaxIdleConns)
 	maxLifetime, _ := strconv.Atoi(db.Conf.MaxLifetime)
@@ -51,11 +54,7 @@ func (db *mariaDB) Connect() *sqlx.DB {
 		conn.SetMaxIdleConns(maxIdleConns) // defaultMaxIdleConns = 2, ex: 10
 	}
 	conn.SetConnMaxLifetime(time.Duration(maxLifetime)) // 0, Connections are reused forever
-	if err != nil {
-		log.Fatalln(err)
-	} else {
-		log.Println("MySQL Connected!")
-	}
+	log.Println("MySQL Connected!")
 	return conn
 }
 
